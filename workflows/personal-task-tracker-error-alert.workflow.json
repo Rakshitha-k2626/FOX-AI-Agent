@@ -1,0 +1,12 @@
+{
+  "name": "Personal Task Tracker - Error Alert",
+  "nodes": [
+    { "name": "Task Tracker Failed", "type": "n8n-nodes-base.errorTrigger", "typeVersion": 1, "position": [0, 0], "parameters": {} },
+    { "name": "Email Failure Alert", "type": "n8n-nodes-base.gmail", "typeVersion": 2.3, "position": [224, 0],
+      "parameters": { "resource": "message", "operation": "send", "sendTo": "<YOUR_ALERT_EMAIL>",
+        "subject": "=Workflow failed: {{ $json.workflow.name }}", "emailType": "text",
+        "message": "=The workflow \"{{ $json.workflow.name }}\" failed at node \"{{ $json.execution.lastNodeExecuted }}\".\n\nError: {{ $json.execution.error.message }}\n\nExecution: {{ $json.execution.url }}" } }
+  ],
+  "connections": { "Task Tracker Failed": { "main": [ [ { "node": "Email Failure Alert", "type": "main", "index": 0 } ] ] } },
+  "settings": { "executionOrder": "v1" }
+}

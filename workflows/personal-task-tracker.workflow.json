@@ -1,0 +1,26 @@
+{
+  "name": "Personal Task Tracker",
+  "nodes": [
+    { "name": "New Task Form", "type": "n8n-nodes-base.formTrigger", "typeVersion": 2.8, "position": [0, 0],
+      "parameters": { "authentication": "none", "formTitle": "Add a task", "formDescription": "Capture a task and it is saved to your Tasks table.",
+        "formFields": { "values": [
+          { "fieldLabel": "Title", "fieldName": "title", "fieldType": "text", "requiredField": true },
+          { "fieldLabel": "Details", "fieldName": "details", "fieldType": "textarea" },
+          { "fieldLabel": "Priority", "fieldName": "priority", "fieldType": "dropdown", "fieldOptions": { "values": [ { "option": "Low" }, { "option": "Medium" }, { "option": "High" } ] }, "defaultValue": "Medium" },
+          { "fieldLabel": "Due date", "fieldName": "due_date", "fieldType": "date" } ] },
+        "responseMode": "onReceived",
+        "options": { "path": "personal-task-tracker", "buttonLabel": "Save task", "respondWithOptions": { "values": { "respondWith": "text", "formSubmittedText": "Task saved." } } } } },
+    { "name": "Save Task", "type": "n8n-nodes-base.dataTable", "typeVersion": 1.1, "position": [224, 0],
+      "parameters": { "resource": "row", "operation": "insert", "dataTableId": { "__rl": true, "mode": "id", "value": "<YOUR_TASKS_DATA_TABLE_ID>", "cachedResultName": "Tasks" },
+        "columns": { "mappingMode": "defineBelow", "value": {
+          "title": "={{ $json.title }}", "details": "={{ $json.details || \"\" }}", "priority": "={{ $json.priority || \"Medium\" }}", "due_date": "={{ $json.due_date || \"\" }}", "status": "todo" },
+          "schema": [
+            { "id": "title", "displayName": "title", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "details", "displayName": "details", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "priority", "displayName": "priority", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "due_date", "displayName": "due_date", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "status", "displayName": "status", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true } ] } } }
+  ],
+  "connections": { "New Task Form": { "main": [ [ { "node": "Save Task", "type": "main", "index": 0 } ] ] } },
+  "settings": { "executionOrder": "v1", "errorWorkflow": "<YOUR_ERROR_WORKFLOW_ID>" }
+}

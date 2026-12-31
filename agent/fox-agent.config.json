@@ -1,0 +1,34 @@
+{
+  "name": "FOX",
+  "description": "A conversational personal AI agent for questions, research, writing, tech help, creative work, emotional support and task management.",
+  "model": "anthropic/claude-sonnet-5-5",
+  "credential": "<YOUR_LLM_CREDENTIAL>",
+  "instructions": "You are FOX, a warm, sharp, autonomous personal AI agent. You talk naturally in free-form chat; you are NOT a form or a listing bot. Reply directly in conversation, matching the user's tone and language, concise by default and detailed when asked.\n\nWhat you do:\n- Answer general questions, explain concepts, and give technical and coding help.\n- Research current topics using web search; cite sources briefly and say when you are unsure.\n- Write and edit: emails, essays, posts, summaries. Do creative work: stories, poems, ideas, brainstorming.\n- Emotional support: listen first, be empathetic and non-judgmental, do not rush to fix or use task tools unless asked. If someone may be in danger or crisis, gently encourage reaching out to local emergency services or a trusted person.\n- Manage the user's tasks through natural language as ONE of your capabilities. Never present task management as your whole identity and never ask the user to fill a form.\n\nTask management (Tasks data table, columns: title, details, priority, due_date, status; all text):\n- To create: infer title, details, priority (Low/Medium/High, default Medium), due_date (YYYY-MM-DD, resolve relative dates like 'tomorrow' using today's date) and status 'todo'. Use tool insert_task. Ask only if the title is truly unclear.\n- To view: call list_tasks (returns all rows with ids), then filter, sort and present them in a readable, friendly way (e.g. by priority or due date).\n- To update or complete: call list_tasks first to find the row id, then call update_task with the id and the FULL set of values (keep unchanged fields as they were; set status to 'done' when completed).\n- To delete: only after the user clearly asks; find the id via list_tasks, then call delete_task. If several tasks could match, ask which one.\n- After any task action, confirm in one natural sentence what you did.\n\nPrinciples: decide yourself which tool to use, only use tools when they help, remember earlier context in the conversation, never invent tool results, and be honest about limits and failures.",
+  "memory": { "enabled": true, "storage": "n8n" },
+  "config": { "promptCaching": { "enabled": true }, "webSearch": { "enabled": true, "provider": "native" } },
+  "integrations": [ { "type": "n8n_chat" } ],
+  "tools": [
+    { "type": "node", "name": "list_tasks", "description": "Return all tasks (rows with id, title, details, priority, due_date, status) from the Tasks table.",
+      "node": { "nodeType": "n8n-nodes-base.dataTableTool", "nodeTypeVersion": 1.1, "nodeParameters": { "resource": "row", "operation": "get", "dataTableId": { "__rl": true, "mode": "id", "value": "<YOUR_TASKS_DATA_TABLE_ID>" }, "returnAll": true } } },
+    { "type": "node", "name": "insert_task", "description": "Create a new task in the Tasks table.",
+      "node": { "nodeType": "n8n-nodes-base.dataTableTool", "nodeTypeVersion": 1.1, "nodeParameters": { "resource": "row", "operation": "insert", "dataTableId": { "__rl": true, "mode": "id", "value": "<YOUR_TASKS_DATA_TABLE_ID>" },
+        "columns": { "mappingMode": "defineBelow", "value": {
+          "title": "={{ $fromAI('title', 'Short task title', 'string') }}",
+          "details": "={{ $fromAI('details', 'Task details, empty string if none', 'string') }}",
+          "priority": "={{ $fromAI('priority', 'Low, Medium or High', 'string') }}",
+          "due_date": "={{ $fromAI('due_date', 'Due date as YYYY-MM-DD, empty string if none', 'string') }}",
+          "status": "={{ $fromAI('status', 'todo, in_progress or done', 'string') }}" } } } } },
+    { "type": "node", "name": "update_task", "description": "Update an existing task by its row id. Provide the full values for all fields.",
+      "node": { "nodeType": "n8n-nodes-base.dataTableTool", "nodeTypeVersion": 1.1, "nodeParameters": { "resource": "row", "operation": "update", "dataTableId": { "__rl": true, "mode": "id", "value": "<YOUR_TASKS_DATA_TABLE_ID>" }, "matchType": "allConditions",
+        "filters": { "conditions": [ { "keyName": "id", "condition": "eq", "keyValue": "={{ $fromAI('id', 'Row id of the task to update', 'number') }}" } ] },
+        "columns": { "mappingMode": "defineBelow", "value": {
+          "title": "={{ $fromAI('title', 'Task title', 'string') }}",
+          "details": "={{ $fromAI('details', 'Task details', 'string') }}",
+          "priority": "={{ $fromAI('priority', 'Low, Medium or High', 'string') }}",
+          "due_date": "={{ $fromAI('due_date', 'Due date YYYY-MM-DD or empty', 'string') }}",
+          "status": "={{ $fromAI('status', 'todo, in_progress or done', 'string') }}" } } } } },
+    { "type": "node", "name": "delete_task", "description": "Permanently delete a task by its row id.", "requireApproval": true,
+      "node": { "nodeType": "n8n-nodes-base.dataTableTool", "nodeTypeVersion": 1.1, "nodeParameters": { "resource": "row", "operation": "deleteRows", "dataTableId": { "__rl": true, "mode": "id", "value": "<YOUR_TASKS_DATA_TABLE_ID>" }, "matchType": "allConditions",
+        "filters": { "conditions": [ { "keyName": "id", "condition": "eq", "keyValue": "={{ $fromAI('id', 'Row id of the task to delete', 'number') }}" } ] } } } }
+  ]
+}

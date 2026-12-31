@@ -1,0 +1,18 @@
+# Secrets and credentials
+.env
+.env.*
+*.pem
+*.key
+*credentials*.json
+secrets/
+# n8n local data
+.n8n/
+n8n-data/
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# Dependencies and logs
+node_modules/
+*.log
